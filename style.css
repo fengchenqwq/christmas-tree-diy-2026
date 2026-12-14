@@ -343,3 +343,60 @@ button.primary:hover:not(:disabled){background:#923b34}
   .stage.choosing .decor-drawer{overflow-y:auto}
   .stage.choosing #choices{flex:none;overflow:visible}
 }
+
+/* 分享与保存 */
+.share-actions{display:flex;gap:8px;margin-top:6px}
+.share-actions button:is(#download,#share){flex:1;min-width:0;margin:0;padding:0 4px;gap:5px;min-height:44px;border-radius:10px;font-size:14px;white-space:nowrap}
+.share-actions #download{border:1px solid #d6ceba;color:#275943}
+#shareDialog{width:min(408px,calc(100vw - 26px));max-height:90vh;max-height:90dvh;padding:20px;border:1px solid #dfd4bd;border-radius:15px;background:#fffaf2;color:var(--pine);box-shadow:0 12px 65px #0619254d;overflow:auto}
+#shareDialog p{font-size:14px;line-height:1.7;margin:12px 0;color:#566456}
+#shareDialog #shareTip{color:#944039;font-size:13px}
+#shareUrl{width:100%;min-height:46px;padding:9px 11px;font:16px Georgia,serif;color:#315347;border:1px solid #d6ceba;background:#fffef9;border-radius:8px}
+#shareDialog .actions{justify-content:space-between;gap:4px}
+#previewLink,.gift-home{color:#456151;text-decoration:underline;text-underline-offset:5px;text-decoration-color:#bdab89;padding:12px 4px;font-size:14px}
+
+/* 收件人打开一封独立的冬日来信 */
+#giftPage{flex:1;min-height:0;display:flex;overflow:auto;padding:max(20px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));background:radial-gradient(ellipse at 20% 0,#295e50,transparent 65%),radial-gradient(ellipse at 95% 100%,#205041,transparent 62%),#0a2929}
+.gift-letter{margin:auto;display:flex;align-items:center;flex:none;max-width:100%;padding:15px;background:linear-gradient(120deg,#f8eedc,#fffaf0 55%,#faf3e4);box-shadow:0 18px 60px #031a1b73;outline:1px solid #d6bf91;outline-offset:-7px;border-radius:5px}
+.gift-scene{position:relative;width:clamp(270px,43vw,460px);max-width:100%;flex:none}
+#giftCanvas{display:block;width:100%;height:auto;border-radius:3px}
+.gift-scene .memo-pin{width:44px;height:44px}
+.gift-scene .memo-pin:after{width:22px;line-height:22px;font-size:16px}
+.gift-copy{width:390px;max-width:100%;min-width:0;text-align:center;padding:24px clamp(15px,3vw,44px);overflow-wrap:anywhere}
+.gift-postmark{font-size:12px;letter-spacing:.2em;color:#a23f32;margin-bottom:20px}
+#giftTitle{font:600 clamp(20px,2.4vw,26px)/1.45 var(--serif);letter-spacing:.03em}
+#giftWish,#giftSender{white-space:pre-wrap;color:#514a3e;font:17px/1.9 var(--serif);margin-top:18px}
+#giftSender:not(:empty){font-size:15px;text-align:right;margin-top:6px}
+#giftNotes{border-top:1px dashed #d7c5a2;margin-top:24px;padding-top:19px;color:#78563b;font-size:13px}
+#readNotes{margin-top:10px;padding:0 20px;min-height:44px;border-radius:25px;background:#a53b32;color:#fff7e8;font-size:14px;box-shadow:inset 0 0 0 3px #a53b32,inset 0 0 0 4px #d39776}
+#readNotes:hover{background:#8b352d}
+.gift-home{display:inline-block;margin-top:12px;font-size:13px}
+@media(max-width:680px) and (orientation:portrait),(max-width:540px){
+  #giftPage{padding-block:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-bottom))}
+  .gift-letter{flex-direction:column;padding:12px;width:min(100%,425px)}
+  .gift-scene{width:100%;max-width:clamp(234px,calc(75dvh - 232px),401px)}
+  .gift-copy{padding:14px 9px 0}
+  .gift-postmark{margin-bottom:7px;font-size:11px}
+  #giftWish{margin-top:7px;font-size:16px;line-height:1.6}
+  #giftNotes{margin-top:12px;padding-top:11px}
+  .gift-home{margin-top:1px}
+}
+@media(min-width:541px) and (max-height:550px) and (orientation:landscape){
+  #giftPage{padding-block:8px}
+  .gift-letter{padding:11px}
+  .gift-scene{width:clamp(195px,calc(77dvh - 30px),380px)}
+  .gift-copy{padding:8px 12px 0}
+  .gift-postmark{margin-bottom:6px}
+  #giftTitle{font-size:19px}
+  #giftWish,#giftSender{font-size:15px;line-height:1.45;margin-top:7px}
+  #giftNotes{margin-top:9px;padding-top:9px}
+  .gift-home{margin-top:0}
+}
+@media(max-width:540px) and (max-height:700px){
+  .gift-copy{padding-top:8px}
+  .gift-postmark{margin-bottom:3px}
+  #giftWish,#giftSender:not(:empty){margin-top:4px;line-height:1.4;font-size:15px}
+  #giftNotes{margin-top:6px;padding-top:6px}
+  #readNotes{margin-top:5px}
+  .gift-home{padding-block:9px}
+}

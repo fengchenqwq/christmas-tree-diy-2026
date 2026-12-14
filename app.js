@@ -5,7 +5,8 @@ const defaultState = {
   background: 'village', tree: 'green', lights: 'warm', lightOn: true,
   top: 'star', snow: true, ornaments: [], nextId: 1
 };
-let state = loadState();
+const shared = location.hash.startsWith('#tree=');
+let state = shared ? clone(defaultState) : loadState();
 let activeCategory = 'ornament';
 let selectedId = null;
 const past = [];
@@ -32,6 +33,7 @@ const memoEditor = byId('memoEditor');
 const memoViewer = byId('memoViewer');
 const cardCanvas = byId('cardCanvas');
 const iconPaths = {
+  link:'<path d="M10 13a5 5 0 0 0 7 .5l4-4a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7-.5l-4 4a5 5 0 0 0 7 7l2-2"/>',
   home:'<path d="m3 11 9-8 9 8M5 10v11h5v-7h4v7h5V10"/>',
   sparkle:'<path d="M10 3Q10 12 2 13Q10 14 10 22Q11 14 19 13Q11 12 10 3ZM18 2v6M15 5h6"/>',
   message:'<path d="M4 4h16v13H10l-6 4zM8 9h8M8 12h5"/>',
@@ -59,6 +61,7 @@ function loadState(){
   return initial;
 }
 function persist(){
+  if(shared)return;
   byId('decorCount').textContent=`已装饰 ${state.ornaments.length} 件`;
   try {
     localStorage.setItem(storageKey,JSON.stringify(state));
@@ -221,7 +224,7 @@ function renderChoices(){
 }
 const staticCanvas=document.createElement('canvas');
 let cachedArtwork='';
-function drawScene(target,time=0){
+function drawScene(target,time=0,scene=state){
   const width=target===canvas?target.clientWidth:target.width;
   const height=target===canvas?target.clientHeight:target.height;
   const isStage=target===canvas;
@@ -229,7 +232,7 @@ function drawScene(target,time=0){
   const ratio=isStage?Math.min(2,Math.max(1,window.devicePixelRatio||1)):1;
   if(isStage){const w=Math.floor(width*ratio),h=Math.floor(height*ratio);if(target.width!==w||target.height!==h){target.width=w;target.height=h;}ctx.setTransform(ratio,0,0,ratio,0,0);}
   const g=isStage?ctx:target.getContext('2d');g.clearRect(0,0,width,height);
-  const artworkKey=JSON.stringify([width,height,ratio,state.background,state.tree,state.top]);
+  const artworkKey=JSON.stringify([width,height,ratio,scene.background,scene.tree,scene.top]);
   if(cachedArtwork!==artworkKey||!staticCanvas.width||!staticCanvas.height){
     const pixelRatio=isStage?Math.min(ratio,2):1;
     staticCanvas.width=Math.max(1,Math.floor(width*pixelRatio));staticCanvas.height=Math.max(1,Math.floor(height*pixelRatio));
@@ -240,33 +243,33 @@ function drawScene(target,time=0){
       const [sky,ground]={
         village:['#0c1b37','#829ec2'],aurora:['#081632','#5c94ab'],
         rose:['#73577b','#daa3ad'],fire:['#472731','#39242c']
-      }[state.background];
+      }[scene.background];
       const top=t.offsetY/t.scale,half=width/(2*t.scale)+1;
       base.fillStyle=sky;base.fillRect(-half,-top,half*2,top+2);
       base.fillStyle=ground;base.fillRect(-half,798,half*2,top+2);
     }
-    backdrop(base,state.background,width/(2*t.scale)+10);
-    drawFir(base,state.tree);
-    if(state.top!=='none')ornament(base,state.top,0,92,1.03,-.05);
+    backdrop(base,scene.background,width/(2*t.scale)+10);
+    drawFir(base,scene.tree);
+    if(scene.top!=='none')ornament(base,scene.top,0,92,1.03,-.05);
     base.restore();
     cachedArtwork=artworkKey;
   }
   g.drawImage(staticCanvas,0,0,width,height);
   const t=worldTransform(target);g.save();g.translate(t.offsetX,t.offsetY);g.scale(t.scale,t.scale);
   const half=width/(2*t.scale)+10;
-  lightTrail(g,state.lights,state.lightOn,state.lightOn?time:0,1,false);
-  for(const item of state.ornaments)ornament(g,item.type,item.x,item.y,item.scale,item.rotation);
-  if(state.snow){
+  lightTrail(g,scene.lights,scene.lightOn,scene.lightOn?time:0,1,false);
+  for(const item of scene.ornaments)ornament(g,item.type,item.x,item.y,item.scale,item.rotation);
+  if(scene.snow){
     g.save();g.translate(0,-t.offsetY/t.scale);g.scale(1,height/(800*t.scale));
     snowflakes(g,half,time);g.restore();
   }
-  if(isStage)for(const item of state.ornaments){
+  if(isStage)for(const item of scene.ornaments){
     if(!item.memo)continue;
     g.save();g.translate(item.x+24*item.scale,item.y-24*item.scale);
     g.scale(1/t.scale,1/t.scale);circle(g,0,0,10,'#fff3d5');
     g.fillStyle='#ac4239';g.font='bold 13px serif';g.textAlign='center';g.fillText('♥',0,5);g.restore();
   }
-  if(isStage&&selectedId!==null){const item=state.ornaments.find(entry=>entry.id===selectedId);if(item){g.save();g.translate(item.x,item.y);g.rotate(item.rotation);g.scale(item.scale,item.scale);g.strokeStyle='#ffe9a6';g.lineWidth=2/t.scale;g.setLineDash([6,4]);g.strokeRect(-36,-36,72,72);g.restore();}}
+  if(isStage&&selectedId!==null){const item=scene.ornaments.find(entry=>entry.id===selectedId);if(item){g.save();g.translate(item.x,item.y);g.rotate(item.rotation);g.scale(item.scale,item.scale);g.strokeStyle='#ffe9a6';g.lineWidth=2/t.scale;g.setLineDash([6,4]);g.strokeRect(-36,-36,72,72);g.restore();}}
   g.restore();
 }
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -320,6 +323,7 @@ function viewMemo(item){
 }
 
 // 预览与下载共用同一张高分辨率贺卡，交互按钮在单独的图层。
+const defaultWish='愿你被冬日的温柔和所有美好围绕。';
 const art=document.createElement('canvas');
 art.width=900;art.height=810;
 function drawPostcard(){
@@ -331,7 +335,7 @@ function drawPostcard(){
   g.drawImage(art,50,120);
   g.fillStyle='#29463e';g.font='34px SimSun, serif';g.textAlign='left';
   const recipient=byId('recipient').value.trim(),sender=byId('sender').value.trim();
-  const wish=byId('wish').value.trim()||'愿你被冬日的温柔和所有美好围绕。';
+  const wish=byId('wish').value.trim()||defaultWish;
   if(recipient)g.fillText(`To：${recipient}`,78,994,840);
   const lines=[];
   let line='';
@@ -354,18 +358,178 @@ function openPostcard(){
   postcard.querySelector('.preview-hint').textContent=messages.length
     ?`藏着 ${messages.length} 条留言，点带爱心的挂件读一读。`
     :'想藏一句话？返回编辑，选中挂件后点「留言」。';
+  addMemoPins(pins,messages,item=>[(50+t.offsetX+item.x*t.scale)/10,(120+t.offsetY+item.y*t.scale)/13]);
+  postcard.showModal();postcard.scrollTop=0;
+}
+function addMemoPins(pins,messages,position){
   messages.forEach((item,index)=>{
     const pin=document.createElement('button');
     pin.type='button';pin.className='memo-pin';
     pin.setAttribute('aria-label',`阅读${itemName(item)}的留言 ${index+1}`);
-    pin.style.left=`${(50+t.offsetX+item.x*t.scale)/10}%`;
-    pin.style.top=`${(120+t.offsetY+item.y*t.scale)/13}%`;
+    const [x,y]=position(item);
+    pin.style.left=`${x}%`;
+    pin.style.top=`${y}%`;
     pin.addEventListener('click',()=>viewMemo(item));
     pins.append(pin);
   });
-  postcard.showModal();postcard.scrollTop=0;
 }
-setIcons();persist();updateTools();
+
+// 链接 v1 的编号固定，新增装饰只能在对应列表末尾追加，保证旧贺卡仍能打开。
+const shareTypes={
+  background:['village','aurora','rose','fire'], tree:['green','frost','pink','blue','gold'],
+  lights:['warm','rainbow','ice','breathe','twinkle','none'], top:['star','bow','crystal','hat','crown','none'],
+  ornament:['ruby','bow','candy','bell','cookie','crystal','gold','sock','bear','heart','holly','blue','star','mint','hat'],
+  base:['box','parcel','snowman','deer','bear','cream']
+};
+const shareSettings=['background','tree','lights','top'];
+const shareLimit=65536;
+function makeShareLink(){
+  const bytes=[1,...shareSettings.map(key=>shareTypes[key].indexOf(state[key])),
+    Number(state.snow)+2*Number(state.lightOn)];
+  const encoder=new TextEncoder();
+  function writeText(text){
+    const data=encoder.encode(text.trim());
+    bytes.push(data.length,...data);
+  }
+  function writeShort(value){bytes.push(value>>8,value&255);}
+  for(const key of ['recipient','wish','sender'])writeText(byId(key).value);
+  writeShort(state.ornaments.length);
+  for(const item of state.ornaments){
+    bytes.push(shareTypes[item.category].indexOf(item.type)+(item.category==='base'?128:0));
+    // 坐标以十分之一画布单位保存，旋转一周分为 256 份。
+    writeShort(Math.round((item.x+265)*10));writeShort(Math.round(item.y*10));
+    bytes.push(Math.round(item.scale*100),Math.round(item.rotation*256/TAU)&255);
+    writeText(item.memo);
+    if(bytes.length>shareLimit)return null;
+  }
+  const data=btoa(bytes.map(byte=>String.fromCharCode(byte)).join(''))
+    .replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  const page=location.protocol==='file:'?'https://fengchenqwq.github.io/christmas-tree-diy-2026/':location.origin+location.pathname;
+  return page+'#tree='+data;
+}
+function readShare(data){
+  function check(ok){if(!ok)throw new Error('作品链接不完整');}
+  check(data.length<=Math.ceil(shareLimit*4/3)&&/^[A-Za-z0-9_-]+$/.test(data));
+  const raw=atob(data.replace(/-/g,'+').replace(/_/g,'/'));
+  const decoder=new TextDecoder('utf-8',{fatal:true});
+  let offset=0;
+  function byte(){check(offset<raw.length);return raw.charCodeAt(offset++);}
+  function short(){return byte()*256+byte();}
+  function text(max){
+    const size=byte();check(offset+size<=raw.length);
+    const value=decoder.decode(Uint8Array.from(raw.slice(offset,offset+size),c=>c.charCodeAt(0)));
+    offset+=size;check(value.length<=max);return value;
+  }
+  check(byte()===1);
+  const scene={ornaments:[]};
+  for(const key of shareSettings){scene[key]=shareTypes[key][byte()];check(scene[key]);}
+  const flags=byte();check(flags<=3);
+  scene.snow=Boolean(flags&1);scene.lightOn=Boolean(flags&2);
+  const recipient=text(18),wish=text(72),sender=text(18);
+  const count=short();check(count*8<=raw.length-offset);
+  for(let i=0;i<count;i++){
+    const code=byte(),category=code>=128?'base':'ornament',type=shareTypes[category][code&127];
+    const x=short()/10-265,y=short()/10,scale=byte()/100,rotation=byte()*TAU/256;
+    check(type&&Math.abs(x)<=265&&y>=85&&y<=780&&scale>=.38&&scale<=1.8);
+    scene.ornaments.push({category,type,x,y,scale,rotation,memo:text(60)});
+  }
+  check(offset===raw.length);
+  return {scene,recipient,wish,sender};
+}
+
+function setupSharing(){
+  const download=byId('download');
+  download.insertAdjacentHTML('beforebegin',`<div class="share-actions"><button id="share" class="primary" data-icon="link">分享链接</button></div>`);
+  download.classList.remove('primary');download.textContent='保存图片';
+  document.querySelector('.share-actions').append(download);
+  document.querySelector('.fields>p').textContent='分享链接可点开挂件读留言，图片仅保存画面和祝福。';
+  document.body.insertAdjacentHTML('beforeend',`<dialog id="shareDialog" aria-labelledby="shareTitle">
+    <form method="dialog" class="dialog-head"><h2 id="shareTitle">把圣诞树寄给朋友</h2><button class="icon-button" data-icon="close" aria-label="关闭分享"></button></form>
+    <p>朋友打开链接，点树上的爱心就能读留言。拿到链接的人都能查看，修改作品后请重新分享。</p>
+    <input id="shareUrl" aria-label="作品链接" readonly>
+    <p id="shareTip" role="status"></p>
+    <div class="actions"><a id="previewLink" target="_blank" rel="noopener noreferrer">预览链接</a><button id="copyLink" class="primary" data-icon="link">复制链接</button></div>
+  </dialog>`);
+  const url=byId('shareUrl'),tip=byId('shareTip'),dialog=byId('shareDialog');
+  url.onclick=()=>url.select();
+  byId('share').onclick=()=>{
+    const link=makeShareLink();
+    url.hidden=byId('previewLink').hidden=byId('copyLink').hidden=!link;
+    if(!link){
+      tip.textContent='作品内容超出了链接容量，请减少部分挂件或留言后再试。';
+      dialog.showModal();return;
+    }
+    url.value=link;
+    byId('previewLink').href=url.value;
+    tip.textContent=url.value.length>1800?'链接较长，请单独发送，确认聊天软件没有截断。':'';
+    dialog.showModal();
+  };
+  byId('copyLink').onclick=async()=>{
+    try{
+      await navigator.clipboard.writeText(url.value);
+      tip.textContent=url.value.length>1800?'链接已复制。请单独发送，确认聊天软件没有截断。':'链接已复制，粘贴到聊天窗口发给朋友吧。';
+    }catch{
+      url.focus();url.select();url.setSelectionRange(0,url.value.length);
+      tip.textContent='浏览器未允许自动复制，请长按或按 Ctrl+C 复制已选中的链接。';
+    }
+  };
+}
+
+function openSharedTree(){
+  document.title='一棵为你装饰的圣诞树 · 冬日邮局';
+  document.querySelector('header').hidden=byId('welcome').hidden=true;
+  document.body.insertAdjacentHTML('afterbegin',`<main id="giftPage">
+    <article class="gift-letter">
+      <div class="gift-scene"><canvas id="giftCanvas" width="696" height="900" aria-label="朋友为你装饰的圣诞树"></canvas></div>
+      <div class="gift-copy">
+        <p class="gift-postmark">冬日邮局　✦　12 / 25</p>
+        <h1 id="giftTitle">一棵为你装饰的圣诞树</h1>
+        <p id="giftWish"></p><p id="giftSender"></p>
+        <div id="giftNotes" hidden><p>点树上的爱心，读一读藏起来的心意</p><button id="readNotes" data-icon="mail"></button></div>
+        <a class="gift-home" href="${location.protocol==='file:'?'index.html':'./'}">我也做一棵 →</a>
+      </div>
+    </article>
+  </main>`);
+  let gift;
+  try{gift=readShare(location.hash.slice(6));}
+  catch{
+    document.querySelector('.gift-scene').remove();
+    byId('giftTitle').textContent='这封信没有送完整';
+    byId('giftWish').textContent='请让朋友重新发送完整的作品链接，再打开试试。';
+    return;
+  }
+  const {scene,recipient,wish,sender}=gift;
+  if(recipient)byId('giftTitle').textContent=`送给 ${recipient}`;
+  byId('giftWish').textContent=wish||defaultWish;
+  if(sender)byId('giftSender').textContent=`—— ${sender}`;
+  const target=byId('giftCanvas'),t=worldTransform(target);
+  const messages=scene.ornaments.filter(item=>item.memo);
+  if(messages.length){
+    addMemoPins(target.parentElement,messages,item=>[(t.offsetX+item.x*t.scale)*100/target.width,(t.offsetY+item.y*t.scale)*100/target.height]);
+    byId('giftNotes').hidden=false;
+    // 挂件重叠时也可以逐条翻阅。
+    const next=byId('readNotes');let index=0;
+    next.append(`阅读留言 · 共 ${messages.length} 条`);
+    next.onclick=()=>{
+      viewMemo(messages[index]);index=(index+1)%messages.length;
+      if(messages.length>1)next.lastChild.textContent=`读下一条 · ${index+1} / ${messages.length}`;
+    };
+  }
+  // 挂件过多时仅绘制一帧，避免低性能手机持续重绘。
+  const animate=scene.ornaments.length<=100&&(scene.snow||scene.lightOn);
+  let last=-Infinity;
+  function paint(time){
+    if(time-last>=50){drawScene(target,time/1000,scene);last=time;}
+    if(!reducedMotion.matches&&animate)requestAnimationFrame(paint);
+  }
+  paint(0);
+}
+window.addEventListener('hashchange',()=>{
+  if(shared||location.hash.startsWith('#tree='))location.reload();
+});
+if(shared)openSharedTree();
+else{setupSharing();persist();updateTools();}
+setIcons();
 byId('start').onclick=()=>showWorkspace(true);
 byId('home').onclick=()=>showWorkspace(false);
 byId('brand').onclick=event=>{event.preventDefault();showWorkspace(false);};
