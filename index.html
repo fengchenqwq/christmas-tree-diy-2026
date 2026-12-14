@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f9f6ec">
+<title>圣诞树制造局 · 装扮你的圣诞树</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Ctext y=%2232%22 font-size=%2232%22%3E🎄%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script defer src="decorations.js"></script>
+<script defer src="tree.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header>
+  <a class="brand" id="brand" href="#welcome" aria-label="圣诞树制造局首页">
+    <svg width="42" height="46" viewBox="0 0 44 49" aria-hidden="true"><path d="M19 39h6v8h-6z" fill="#96553e"/><path d="M22 6 9 23h5L5 33h6L1 43Q22 40 43 43L33 33h6l-9-10h5z" fill="#125743"/><path d="M22 0 24 4 29 5 25 8 26 13 22 10 18 13 19 8 15 5 20 4Z" fill="#d79837"/><circle cx="19" cy="21" r="3" fill="#ffcf68"/><circle cx="27" cy="29" r="3.5" fill="#ff6552"/><circle cx="15" cy="35" r="3" fill="#fff2c7"/></svg>
+    <span>圣诞树制造局</span>
+  </a>
+  <span class="header-note" id="headerNote">冬日邮局  ·  12 / 25</span>
+  <nav id="editorNav" aria-label="作品操作" hidden>
+    <button id="home" data-icon="home" aria-label="回到开场" title="回到开场"></button>
+    <button id="undo" data-icon="undo" aria-label="撤销" title="撤销"></button>
+    <button id="redo" data-icon="redo" aria-label="重做" title="重做"></button>
+    <button id="reset" data-icon="reset" aria-label="重新开始" title="重新开始"><span>重置</span></button>
+    <button class="primary" id="finish" data-icon="mail">完成作品</button>
+  </nav>
+</header>
+<section id="welcome" class="welcome" aria-labelledby="welcomeTitle">
+  <div class="welcome-card">
+    <div class="welcome-copy">
+      <p class="eyebrow"><span></span> WINTER LETTER · NO. 25</p>
+      <h1 id="welcomeTitle">把冬天，装饰成<br>你喜欢的样子。</h1>
+      <p class="welcome-description">点亮一串小灯，挂上喜欢的装饰，<br class="desktop-break">再把想说的话，悄悄藏进挂件里。</p>
+      <button class="primary start-button" id="start" data-icon="sparkle">开始装饰</button>
+      <div class="welcome-signature"><span>MADE WITH WARMTH</span><i></i><span>一份手作的冬日心意</span></div>
+    </div>
+    <div class="welcome-illustration" aria-hidden="true">
+      <svg class="winter-post" viewBox="0 0 480 544" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#143b43"/><stop offset=".72" stop-color="#66918c"/><stop offset="1" stop-color="#e2bc85"/></linearGradient>
+          <linearGradient id="redPaint" x2="0" y2="1"><stop stop-color="#d95e41"/><stop offset="1" stop-color="#9a302a"/></linearGradient>
+          <radialGradient id="halo"><stop stop-color="#ffdd8e" stop-opacity=".6"/><stop offset="1" stop-color="#ffdd8e" stop-opacity="0"/></radialGradient>
+          <clipPath id="window"><path d="M50 451V222a190 190 0 0 1 380 0v229Q249 523 50 451Z"/></clipPath>
+          <path id="glint" d="M0-12Q1-1 8 0Q1 1 0 12Q-1 1-8 0Q-1-1 0-12" fill="#ffde91"/>
+          <g id="house"><path d="M0 0V-54L34-86 68-54V0" fill="#a15b43"/><path d="M0 0V-54L34-86V0" fill="#773f35"/><path d="M-6-53 34-92 74-53" fill="none" stroke="#fff3db" stroke-width="9" stroke-linecap="round"/><path d="M10-40h12v17H10zm34 0h12v17H44zM28-60h10v12H28z" fill="#ffda7f"/></g>
+          <g id="sprig" stroke="#315e48" stroke-width="3" fill="none" stroke-linecap="round"><path d="M0 0Q-40-26-69-90M-12-9l-7-27m-5 18-5-31m-8 17-2-31m-8 18-4-29m-4 17-6-27M-15-10l-32-4m18-6-32-9m22-3-36-12m26-3-31-15m21 1-22-20"/></g>
+        </defs>
+        <path d="M43 456V222a197 197 0 0 1 394 0v234Q249 531 43 456Z" stroke="#ccaa72" fill="none"/>
+        <g clip-path="url(#window)">
+          <path fill="url(#dusk)" d="M40 19H440V510H40z"/>
+          <circle cx="314" cy="151" r="104" fill="url(#halo)"/><circle cx="314" cy="151" r="39" fill="#ffebba"/>
+          <path d="M42 305Q114 245 210 306T450 271V480H42" fill="#476e68"/><path d="M42 296Q185 390 320 306T445 321V470H42" fill="#295953"/>
+          <use href="#house" transform="translate(50 374) scale(.88)"/><use href="#house" transform="translate(108 378) scale(.65)"/><use href="#house" transform="translate(343 360) scale(.6)"/><use href="#house" transform="translate(380 355) scale(.86)"/>
+          <path d="M38 345Q163 400 296 367T450 348V515H38" fill="#d9e5db"/><path d="M40 387Q132 348 291 393T445 381V515H40" fill="#fff6e1"/>
+          <g class="flurries" fill="#fffae5"><circle cx="49" cy="25" r="0.65"/><circle cx="180" cy="75" r="1.09"/><circle cx="311" cy="131" r="1.53"/><circle cx="59" cy="193" r="1.97"/><circle cx="190" cy="261" r="0.65"/><circle cx="321" cy="335" r="1.09"/><circle cx="69" cy="59" r="1.53"/><circle cx="200" cy="145" r="1.97"/><circle cx="331" cy="237" r="0.65"/><circle cx="79" cy="335" r="1.09"/><circle cx="210" cy="83" r="1.53"/><circle cx="341" cy="193" r="1.97"/><circle cx="89" cy="309" r="0.65"/><circle cx="220" cy="75" r="1.09"/><circle cx="351" cy="203" r="1.53"/><circle cx="99" cy="337" r="1.97"/><circle cx="230" cy="121" r="0.65"/><circle cx="361" cy="267" r="1.09"/><circle cx="109" cy="63" r="1.53"/><circle cx="240" cy="221" r="1.97"/><circle cx="371" cy="29" r="0.65"/><circle cx="119" cy="199" r="1.09"/><circle cx="250" cy="375" r="1.53"/><circle cx="381" cy="201" r="1.97"/><circle cx="129" cy="33" r="0.65"/><circle cx="260" cy="227" r="1.09"/><circle cx="391" cy="71" r="1.53"/><circle cx="139" cy="277" r="1.97"/><circle cx="270" cy="133" r="0.65"/><circle cx="401" cy="351" r="1.09"/><circle cx="149" cy="219" r="1.53"/><circle cx="280" cy="93" r="1.97"/><circle cx="411" cy="329" r="0.65"/><circle cx="159" cy="215" r="1.09"/><circle cx="290" cy="107" r="1.53"/><circle cx="421" cy="361" r="1.97"/><circle cx="169" cy="265" r="0.65"/><circle cx="300" cy="175" r="1.09"/><circle cx="431" cy="91" r="1.53"/><circle cx="179" cy="369" r="1.97"/><circle cx="310" cy="297" r="0.65"/><circle cx="58" cy="231" r="1.09"/><circle cx="189" cy="171" r="1.53"/><circle cx="320" cy="117" r="1.97"/><circle cx="68" cy="69" r="0.65"/><circle cx="199" cy="27" r="1.09"/><circle cx="330" cy="347" r="1.53"/><circle cx="78" cy="317" r="1.97"/><circle cx="209" cy="293" r="0.65"/><circle cx="340" cy="275" r="1.09"/><circle cx="88" cy="263" r="1.53"/><circle cx="219" cy="257" r="1.97"/><circle cx="350" cy="257" r="0.65"/><circle cx="98" cy="263" r="1.09"/><circle cx="229" cy="275" r="1.53"/><circle cx="360" cy="293" r="1.97"/><circle cx="108" cy="317" r="0.65"/><circle cx="239" cy="347" r="1.09"/><circle cx="370" cy="27" r="1.53"/><circle cx="118" cy="69" r="1.97"/><circle cx="249" cy="117" r="0.65"/><circle cx="380" cy="171" r="1.09"/><circle cx="128" cy="231" r="1.53"/><circle cx="259" cy="297" r="1.97"/><circle cx="390" cy="369" r="0.65"/><circle cx="138" cy="91" r="1.09"/><circle cx="269" cy="175" r="1.53"/><circle cx="400" cy="265" r="1.97"/><circle cx="148" cy="361" r="0.65"/><circle cx="279" cy="107" r="1.09"/><circle cx="410" cy="215" r="1.53"/><circle cx="158" cy="329" r="1.97"/><circle cx="289" cy="93" r="0.65"/><circle cx="420" cy="219" r="1.09"/><circle cx="168" cy="351" r="1.53"/><circle cx="299" cy="133" r="1.97"/><circle cx="430" cy="277" r="0.65"/><circle cx="178" cy="71" r="1.09"/><circle cx="309" cy="227" r="1.53"/><circle cx="57" cy="33" r="1.97"/><circle cx="188" cy="201" r="0.65"/><circle cx="319" cy="375" r="1.09"/><circle cx="67" cy="199" r="1.53"/><circle cx="198" cy="29" r="1.97"/><circle cx="329" cy="221" r="0.65"/><circle cx="77" cy="63" r="1.09"/><circle cx="208" cy="267" r="1.53"/><circle cx="339" cy="121" r="1.97"/><circle cx="87" cy="337" r="0.65"/><circle cx="218" cy="203" r="1.09"/><circle cx="349" cy="75" r="1.53"/><circle cx="97" cy="309" r="1.97"/><circle cx="228" cy="193" r="0.65"/><circle cx="359" cy="83" r="1.09"/><circle cx="107" cy="335" r="1.53"/><circle cx="238" cy="237" r="1.97"/></g>
+          <use href="#glint" x="163" y="116"/><use href="#glint" x="266" y="83"/><use href="#glint" x="383" y="200"/><use href="#glint" x="91" y="232"/>
+          <ellipse cx="245" cy="446" rx="114" ry="10" fill="#e4dac0"/>
+          <path d="M219 332h40v116h-40z" fill="#895137"/><path d="M230 362h29v86h-29z" fill="#bb7946"/><path d="M201 368h78v14h-78z" fill="#623f30"/>
+          <g transform="translate(0 4)">
+            <path d="M125 347v-86a60 60 0 0 1 60-60h100a60 60 0 0 1 60 60v86Z" fill="url(#redPaint)"/>
+            <path d="M125 347v-86a60 60 0 0 1 120 0v86Z" fill="#832c2a"/><path d="M137 335v-74a48 48 0 1 1 96 0v74Z" fill="#362d2a"/>
+            <path d="M122 356h229" stroke="#673b29" stroke-width="13" stroke-linecap="round"/>
+            <path d="M266 269h59" stroke="#792924" stroke-width="10" stroke-linecap="round"/><path d="M269 269v-93h49v28h-44" fill="#df9a43" stroke="#f8c36f" stroke-width="6" stroke-linejoin="round"/><circle cx="269" cy="269" r="9" fill="#ffdc87"/>
+            <path d="M137 221Q156 183 201 189Q215 173 244 188Q260 191 276 189Q330 185 343 234Q324 217 302 224Q280 232 260 219Q241 213 224 222Q184 186 137 221" fill="#fff8e5"/>
+            <g transform="rotate(-14 157 319)"><rect x="84" y="275" width="139" height="86" rx="4" fill="#efcd91"/><path d="M85 360l69-51 68 51" fill="#ffe4af"/><path d="M84 276l70 58 69-58" fill="#fff3d3"/><circle cx="154" cy="325" r="13" fill="#b93c32"/><path d="M154 331c-22-15-2-17 0-9 3-8 22-6 0 9" fill="#ffd99e"/></g>
+            <path d="M241 349q22-15 50-9 41-9 62 12Z" fill="#fff4db"/>
+          </g>
+          <g transform="translate(208 165)"><path d="M-27 7L-78-5l47 30m25 1-5 12m24-14 6 12" fill="#402c26" stroke="#402c26" stroke-width="4"/><path d="M-45 6Q-23-9-15-25C-3-49 34-38 34-11C36 40-22 43-45 6" fill="#75472f"/><ellipse cx="8" cy="7" rx="26" ry="24" fill="#fff1cd"/><circle cx="16" cy="-7" r="21" fill="#e4683c"/><path d="M-38 6Q-5-25 1 4Q-12 23-38 6" fill="#9b6846"/><circle cx="21" cy="-15" r="4" fill="#291f1c"/><circle cx="22" cy="-16" r="1.2" fill="white"/><path d="M34-12l16 5-15 4" fill="#ffd17c"/></g>
+        </g>
+        <g transform="translate(368 472)"><use href="#sprig" transform="rotate(57)"/><use href="#sprig" transform="rotate(103) scale(.84)"/><use href="#sprig" transform="rotate(3) scale(.71)"/><circle cx="-5" cy="-15" r="10" fill="#c84934"/><circle cx="10" cy="-16" r="8" fill="#a7382a"/><circle cx="1" cy="-1" r="9" fill="#d05a3b"/></g>
+        <use href="#glint" x="36" y="141"/><use href="#glint" x="430" y="95"/>
+      </svg>
+    </div>
+  </div>
+  <footer class="welcome-footer"><span>让心意，在这个冬天慢慢长大</span><span>✳ &nbsp; MERRY EVERYTHING &nbsp; ✳</span></footer>
+</section>
+<main id="workspace" hidden>
+  <section class="stage" aria-label="圣诞树画布">
+    <canvas id="scene" tabindex="0" aria-label="点选挂件后可以拖动，或用方向键移动，按删除键移除；选中后可以写留言"></canvas>
+    <div class="effects glass">
+      <button id="snow" data-icon="snow" aria-label="飘雪" title="飘雪"></button>
+      <button id="power" data-icon="bulb" aria-label="树灯" title="树灯"></button>
+    </div>
+    <button id="openDecor" class="glass decor-toggle" data-icon="gift" aria-expanded="false" aria-controls="decorDrawer"><span id="decorLabel">打开装饰盒</span><span id="decorCount">已装饰 0 件</span></button>
+    <div class="stage-footer">
+      <button id="shuffle" class="glass" data-icon="dice">随机装扮</button>
+      <div id="tools" class="glass" hidden>
+        <button data-action="message" data-icon="message" aria-label="写一句留言" title="写一句留言">留言</button>
+        <button data-action="smaller" data-icon="minus" aria-label="缩小" title="缩小"></button>
+        <button data-action="larger" data-icon="plus" aria-label="放大" title="放大"></button>
+        <button data-action="rotate" data-icon="rotate" aria-label="旋转" title="旋转"></button>
+        <button data-action="duplicate" data-icon="duplicate" aria-label="复制" title="复制"></button>
+        <button data-action="delete" data-icon="trash" aria-label="删除" title="删除"></button>
+        <button data-action="done" data-icon="check" aria-label="完成调整" title="完成调整"></button>
+      </div>
+    </div>
+    <div id="notice" role="status" hidden></div>
+    <aside id="decorDrawer" class="decor-drawer" aria-label="装饰盒" hidden>
+      <div class="drawer-title"><div><h2>装饰盒</h2><span id="saveState" data-icon="check">已自动保存</span></div><button class="icon-button" id="closeDecor" data-icon="close" aria-label="关闭装饰盒"></button></div>
+      <div id="tabs" aria-label="装扮分类"></div>
+      <div class="guide"><span id="hint"></span><button id="clear" data-icon="trash">清空挂件</button></div>
+      <div id="choices"></div>
+    </aside>
+  </section>
+</main>
+<dialog id="memoEditor" aria-labelledby="memoTitle">
+  <form method="dialog" id="memoForm">
+    <div class="dialog-head"><h2 id="memoTitle">给这件挂饰留句话</h2><button type="submit" value="cancel" class="icon-button" data-icon="close" aria-label="取消"></button></div>
+    <p class="dialog-description">在作品预览里点开这件挂饰，就能读到留言。</p>
+    <label class="memo-label" for="memoText">专属留言 <span>最多 60 字</span></label>
+    <textarea id="memoText" autofocus maxlength="60" rows="4" placeholder="写一件想让对方记住的小事……"></textarea>
+    <div class="actions"><button type="submit" value="cancel">取消</button><button class="primary" type="submit" value="save">保存留言</button></div>
+  </form>
+</dialog>
+<dialog id="memoViewer" class="memo-viewer" aria-labelledby="viewerTitle">
+  <form method="dialog"><button type="submit" class="icon-button viewer-close" data-icon="close" aria-label="关闭留言"></button></form>
+  <span class="memo-seal" aria-hidden="true">✳</span>
+  <p class="viewer-decoration" id="viewerDecoration"></p>
+  <h2 id="viewerTitle">藏在挂件里的心意</h2>
+  <p id="viewerMessage"></p>
+  <span class="memo-endmark">✦</span>
+</dialog>
+<dialog id="confirm" aria-labelledby="question">
+  <h2 id="question"></h2><p id="confirmText"></p>
+  <form method="dialog" class="actions"><button value="cancel">取消</button><button class="primary" value="yes">确定</button></form>
+</dialog>
+<dialog id="postcard" aria-labelledby="postTitle">
+  <div class="dialog-head"><h2 id="postTitle">一棵为你装饰的圣诞树</h2><button id="close" data-icon="close" aria-label="关闭"></button></div>
+  <p class="preview-hint">试着点点树上的挂件，看看里面藏着什么。</p>
+  <div class="post-layout">
+    <div class="card-frame"><canvas id="cardCanvas" width="1000" height="1300" aria-label="圣诞贺卡预览"></canvas><div id="memoPins"></div></div>
+    <div class="fields">
+      <label>送给<input id="recipient" maxlength="18" placeholder="收件人（选填）"></label>
+      <label>祝福语<textarea id="wish" rows="4" maxlength="72" placeholder="写下你想说的话"></textarea></label>
+      <label>落款<input id="sender" maxlength="18" placeholder="你的名字（选填）"></label>
+      <button class="primary" id="download" data-icon="download">保存贺卡图片</button>
+      <p>图片只保存画面和祝福语，挂件留言仅在互动预览中可读。</p>
+    </div>
+  </div>
+</dialog>
+</body>
+</html>
