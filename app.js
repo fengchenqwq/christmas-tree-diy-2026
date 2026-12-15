@@ -6,7 +6,7 @@ const defaultState = {
   top: 'star', snow: true, ornaments: [], nextId: 1,
   tint: null, strokes: [], snowSize: 1, snowDensity: 1, snowSpeed: 1
 };
-const shared = (/^#(?:tree|gift)=/).test(location.hash);
+const shared = location.hash.startsWith('#tree=');
 let state = shared ? clone(defaultState) : loadState();
 let activeCategory = 'ornament';
 let selectedId = null;
@@ -166,6 +166,7 @@ function modify(action){
   const item=state.ornaments.find(entry=>entry.id===selectedId);if(!item)return;
   if(action==='delete'){remember();state.ornaments=state.ornaments.filter(entry=>entry.id!==selectedId);selectedId=null;commit();return;}
   if(action==='rotate'){openRotation(item);return;}
+  if(action==='duplicate'&&item.category==='photo'&&state.ornaments.filter(o=>o.category==='photo').length>=10){toast('每棵树最多挂 10 张照片');return;}
   remember();
   if(action==='smaller')item.scale=Math.max(.38,item.scale-.1);
   if(action==='larger')item.scale=Math.min(1.8,item.scale+.1);
@@ -325,7 +326,6 @@ byId('memoForm').addEventListener('submit',event=>{
 function viewMemo(item){
   byId('viewerDecoration').textContent=`✦  ${itemName(item)}  ✦`;
   byId('viewerMessage').textContent=item.memo;
-  showReplies(item);
   if(!memoViewer.open)memoViewer.showModal();
 }
 
@@ -391,30 +391,6 @@ const shareTypes={
 };
 const shareSettings=['background','tree','lights','top'];
 const shareLimit=65536;
-function makeLegacyLink(){
-  const bytes=[1,...shareSettings.map(key=>shareTypes[key].indexOf(state[key])),
-    Number(state.snow)+2*Number(state.lightOn)];
-  const encoder=new TextEncoder();
-  function writeText(text){
-    const data=encoder.encode(text.trim());
-    bytes.push(data.length,...data);
-  }
-  function writeShort(value){bytes.push(value>>8,value&255);}
-  for(const key of ['recipient','wish','sender'])writeText(byId(key).value);
-  writeShort(state.ornaments.length);
-  for(const item of state.ornaments){
-    bytes.push(shareTypes[item.category].indexOf(item.type)+(item.category==='base'?128:0));
-    // 坐标以十分之一画布单位保存，旋转一周分为 256 份。
-    writeShort(Math.round((item.x+265)*10));writeShort(Math.round(item.y*10));
-    bytes.push(Math.round(item.scale*100),Math.round(item.rotation*256/TAU)&255);
-    writeText(item.memo);
-    if(bytes.length>shareLimit)return null;
-  }
-  const data=btoa(bytes.map(byte=>String.fromCharCode(byte)).join(''))
-    .replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-  const page=location.protocol==='file:'?'https://fengchenqwq.github.io/christmas-tree-diy-2026/':location.origin+location.pathname;
-  return page+'#tree='+data;
-}
 function readShare(data){
   function check(ok){if(!ok)throw new Error('作品链接不完整');}
   check(data.length<=Math.ceil(shareLimit*4/3)&&/^[A-Za-z0-9_-]+$/.test(data));
@@ -453,7 +429,7 @@ function setupSharing(){
   document.querySelector('.fields>p').textContent='分享链接可点开挂件读留言，图片仅保存画面和祝福。';
   document.body.insertAdjacentHTML('beforeend',`<dialog id="shareDialog" aria-labelledby="shareTitle">
     <form method="dialog" class="dialog-head"><h2 id="shareTitle">把圣诞树寄给朋友</h2><button class="icon-button" data-icon="close" aria-label="关闭分享"></button></form>
-    <p>朋友打开链接，点树上的爱心就能读留言。拿到链接的人都能查看，修改作品后请重新分享。</p>
+    <p>打开链接，点树上的爱心就能读留言。照片和留言都保存在链接里，请只发给想分享的人。</p>
     <input id="shareUrl" aria-label="作品链接" readonly>
     <p id="shareTip" role="status"></p>
     <div class="actions"><a id="previewLink" target="_blank" rel="noopener noreferrer">预览链接</a><button id="copyLink" class="primary" data-icon="link">复制链接</button></div>
@@ -470,14 +446,10 @@ function setupSharing(){
     catch(error){tip.textContent=error.message;return;}
     finally{byId('share').disabled=false;}
     if(!dialog.open)return;
-    url.hidden=byId('previewLink').hidden=byId('copyLink').hidden=!link;
-    if(!link){
-      tip.textContent='作品内容超出了链接容量，请减少部分挂件或留言后再试。';
-      return;
-    }
+    url.hidden=byId('previewLink').hidden=byId('copyLink').hidden=false;
     url.value=link;
     byId('previewLink').href=url.value;
-    tip.textContent=cloudEnabled()?'作品已保存，可分享给朋友并接收回复。':'当前为只读链接，云端回复服务尚未开通。'+(url.value.length>1800?'链接较长，请确认完整发送。':'');
+    tip.textContent=url.value.length>1800?'链接较长，请单独发送。若被截断，可减少照片或涂色后重新分享。':'链接已生成。修改作品后，请重新生成链接。';
   };
   byId('copyLink').onclick=async()=>{
     try{
@@ -514,7 +486,7 @@ async function openSharedTree(){
   catch(error){
     document.querySelector('.gift-scene').remove();
     byId('giftTitle').textContent='这封信没有送完整';
-    byId('giftWish').textContent=error.message||'请让朋友重新发送完整的作品链接，再打开试试。';
+    byId('giftWish').textContent=error.name==='UnsupportedFormat' ? error.message : '请让朋友重新发送完整的作品链接，再打开试试。';
     return;
   }
   const {scene,recipient,wish,sender}=gift;
@@ -545,7 +517,7 @@ async function openSharedTree(){
   paint(0);
 }
 window.addEventListener('hashchange',()=>{
-  if(shared||(/^#(?:tree|gift)=/).test(location.hash))location.reload();
+  if(shared||location.hash.startsWith('#tree='))location.reload();
 });
 initStudio();
 if(shared)openSharedTree();

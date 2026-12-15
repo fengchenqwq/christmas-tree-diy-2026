@@ -434,23 +434,6 @@ button.primary:hover:not(:disabled){background:#923b34}
 #paintBar #paintDone{background:#28604d;color:#fffaf0}
 .painting #openDecor,.painting .stage-footer,.painting .effects{display:none!important}
 .painting #scene{cursor:crosshair}
-#myWorks{font-size:13px;color:#8b4939;border:1px solid #dfd3bd;border-radius:24px;padding:0 15px}
-.work-entry{display:block;padding:15px;margin:12px 0;text-decoration:none;color:#305b46;border:1px solid #ded2ba;border-radius:13px;background:#f7efdf}
-.work-entry strong,.work-entry span{display:block;overflow-wrap:anywhere}
-.work-entry span{margin-top:7px;font-size:12px;color:#8d765c}
-#replies{margin-top:18px;border-top:1px dashed #d9c7a3;padding-top:18px;text-align:left}
-#replies h3{font:600 18px var(--serif);color:#325a45;margin:0}
-#replies #replyStatus{font-size:12px;line-height:1.7;margin:10px 0;color:#8e6d52;white-space:normal}
-#replyList{max-height:230px;overflow:auto;overscroll-behavior:contain}
-#replyList article{padding:10px 0;border-bottom:1px solid #e6dcca;overflow-wrap:anywhere}
-#replyList strong{font-size:13px;color:#914c3c}
-#replyList time{display:block;font-size:10px;color:#8b806c;margin-top:3px}
-#replyList p{font-size:14px;line-height:1.7;white-space:pre-wrap;margin:6px 0}
-#replyForm{margin-top:12px}
-#replyForm label{display:block;font-size:12px;color:#60715e;margin-block:9px}
-#replyForm input,#replyForm textarea{display:block;width:100%;margin-top:4px;padding:9px;border:1px solid #dcccaf;border-radius:9px;background:#fffdf6;font-size:16px;resize:vertical;line-height:1.5}
-#sendReply{width:100%;margin-top:5px;min-height:44px;border-radius:11px}
-#refreshReplies{min-height:44px;color:#896248;font-size:12px}
 #memoViewer{max-height:calc(var(--view-height,100dvh) - 24px)}
 @media(max-width:800px),(max-height:550px) and (max-width:1100px){
   .studio-dialog{padding:16px;border-radius:17px}
@@ -462,7 +445,6 @@ button.primary:hover:not(:disabled){background:#923b34}
 }
 @media(max-width:370px){#tabs button{font-size:10px}#tabs .icon{width:16px;height:16px}.preset-row button{padding-inline:9px}.studio-controls{padding-top:3px}.swatches{gap:6px}.swatches button{width:28px;min-height:28px}}
 
-#memoViewer #replyForm{position:static;inset:auto}
 
 @media(max-width:800px),(max-height:550px) and (max-width:1100px){
   dialog:is(.studio-dialog,#shareDialog)[open]{position:fixed;inset:auto var(--right,0px) auto var(--left,0px);top:calc(var(--view-top,0px) + var(--view-height,100dvh)/2);transform:translateY(-50%);margin:0 auto;max-height:calc(var(--view-height,100dvh) - 24px)}
