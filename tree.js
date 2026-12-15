@@ -104,13 +104,16 @@ function backdrop(ctx,kind,half) {
 }
 
 // All scene coordinates use a height of 800 with the tree centered at x = 0.
-function drawFir(ctx,kind) {
-  const rand=seeded(813), colors=firColors[kind];
+function drawFir(ctx,kind,tint=null,foliageOnly=false,trunkOnly=false) {
+  const rand=seeded(813), colors=tint?leafPalette(tint):firColors[kind];
   position(ctx,0,0);ctx.scale(widths[kind],1);
+  if(!foliageOnly){
   draw(ctx,'M-21 670L-15 565H15L20 670Z',gradient(ctx,-20,0,21,0,'#5b3024','#a36037','#603627'));
   draw(ctx,'M-51 629L-43 685Q0 694 43 685L51 629Z',gradient(ctx,-50,0,50,0,'#723522','#bf6d3f','#8c4229'));
   draw(ctx,'M-55 627H55V644H-55Z','#e1a255','#884627',2);
   for(let i=-3;i<=3;i++)draw(ctx,`M${i*13} 646l${-i*1.4} 39`,null,'#52282068',2);
+  }
+  if(trunkOnly){ctx.restore();return;}
   const tiers=[[586,234],[508,206],[438,183],[370,151],[307,125],[249,94],[194,68],[148,42]];
   for(const [y,spread] of tiers){
     const rise=spread*.32+54;
@@ -179,12 +182,12 @@ function lightTrail(ctx,mode,enabled,time,scaleX=1,mini=false) {
     }
   }
 }
-function snowflakes(ctx,half,time) {
+function snowflakes(ctx,half,time,size=1,density=1,speed=1) {
   const rand=seeded(32);
-  for(let i=0;i<110;i++){
+  for(let i=0;i<Math.round(110*density);i++){
     const x=(rand()*2-1)*half+Math.sin(time*.51+i)*12;
-    const y=(rand()*830+time*(12+rand()*31))%830-15;
-    ctx.globalAlpha=.3+rand()*.57;circle(ctx,x,y,rand()*2.5+.7,'#fff');
+    const y=(rand()*830+time*speed*(12+rand()*31))%830-15;
+    ctx.globalAlpha=.3+rand()*.57;circle(ctx,x,y,(rand()*2.5+.7)*size,'#fff');
   }
   ctx.globalAlpha=1;
 }

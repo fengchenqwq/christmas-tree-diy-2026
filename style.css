@@ -400,3 +400,70 @@ button.primary:hover:not(:disabled){background:#923b34}
   #readNotes{margin-top:5px}
   .gift-home{padding-block:9px}
 }
+
+/* 冬日画室：与纸质贺卡一致的奶油色、松绿和莓红 */
+#tabs{grid-template-columns:repeat(8,minmax(0,1fr))}
+#tabs button{font-size:12px}
+#choices:is([data-category=paint],[data-category=photo]){display:block}
+.studio-controls{padding:8px 2px 14px;color:#365849;font-size:14px}
+.studio-dialog{width:min(440px,calc(100vw - 24px));max-height:calc(var(--view-height,100dvh) - 26px);padding:22px;border:1px solid #ddcfb6;border-radius:18px;background:#fffaf1;box-shadow:0 20px 85px #09232165;overflow:auto}
+.studio-dialog .dialog-head{position:sticky;top:-22px;background:#fffaf1;z-index:1;padding-block:5px}
+.studio-dialog .dialog-head h2{font-size:22px}
+.studio-dialog p,.studio-note{font-size:12px;line-height:1.75;color:#7a715f;margin:12px 0 0}
+.range-field{display:grid;grid-template-columns:1fr auto;gap:7px;margin-block:17px;font-size:14px}
+.range-field output{font-variant-numeric:tabular-nums;color:#a44c39}
+.range-field input{grid-column:1/-1;width:100%;min-height:30px;margin:0;accent-color:#a8483c;touch-action:pan-y}
+.preset-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.preset-row button{min-height:44px;padding:0 12px;border:1px solid #ddd1bc;border-radius:10px;font-size:13px;background:#f4eddf;color:#365849}
+.preset-row button.primary{background:#a8483c;color:#fff8e7;border-color:#a8483c}
+.color-picker{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.color-picker input[type=color]{width:44px;height:44px;border:0;padding:0;background:transparent;cursor:pointer}
+#colorHex{width:90px;padding:7px;border:1px solid #dbd0b9;border-radius:8px;font-size:16px;background:#fffdf7}
+.swatches{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.swatches button{width:32px;min-height:32px;border-radius:50%;border:3px solid #fff8ec;box-shadow:0 0 0 1px #d9cdb5}
+.file-button{display:flex;position:relative;align-items:center;justify-content:center;min-height:70px;margin:14px 0;border:1px dashed #b99c78;border-radius:14px;background:#f2ebdc;color:#8d4939;cursor:pointer}
+.file-button input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.file-button:focus-within{outline:3px solid #ce9b4d;outline-offset:2px}
+.frame-label,.angle-number,.check-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px}
+.frame-label select,.angle-number input{max-width:65%;min-height:44px;padding:8px;border:1px solid #dacfba;border-radius:8px;background:#fffef9;font-size:16px}
+.angle-number input{width:85px;margin-left:auto}
+.check-row input{width:22px;height:22px;accent-color:#a8483c}
+#paintBar{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:7px;padding:7px;border-radius:15px;background:#fff8e9;box-shadow:0 4px 24px #031c3340;white-space:nowrap}
+#paintBar span{padding:0 10px;font-size:13px}
+#paintBar button{min-height:44px;font-size:13px;background:#ece5d6;padding-inline:10px}
+#paintBar #paintDone{background:#28604d;color:#fffaf0}
+.painting #openDecor,.painting .stage-footer,.painting .effects{display:none!important}
+.painting #scene{cursor:crosshair}
+#myWorks{font-size:13px;color:#8b4939;border:1px solid #dfd3bd;border-radius:24px;padding:0 15px}
+.work-entry{display:block;padding:15px;margin:12px 0;text-decoration:none;color:#305b46;border:1px solid #ded2ba;border-radius:13px;background:#f7efdf}
+.work-entry strong,.work-entry span{display:block;overflow-wrap:anywhere}
+.work-entry span{margin-top:7px;font-size:12px;color:#8d765c}
+#replies{margin-top:18px;border-top:1px dashed #d9c7a3;padding-top:18px;text-align:left}
+#replies h3{font:600 18px var(--serif);color:#325a45;margin:0}
+#replies #replyStatus{font-size:12px;line-height:1.7;margin:10px 0;color:#8e6d52;white-space:normal}
+#replyList{max-height:230px;overflow:auto;overscroll-behavior:contain}
+#replyList article{padding:10px 0;border-bottom:1px solid #e6dcca;overflow-wrap:anywhere}
+#replyList strong{font-size:13px;color:#914c3c}
+#replyList time{display:block;font-size:10px;color:#8b806c;margin-top:3px}
+#replyList p{font-size:14px;line-height:1.7;white-space:pre-wrap;margin:6px 0}
+#replyForm{margin-top:12px}
+#replyForm label{display:block;font-size:12px;color:#60715e;margin-block:9px}
+#replyForm input,#replyForm textarea{display:block;width:100%;margin-top:4px;padding:9px;border:1px solid #dcccaf;border-radius:9px;background:#fffdf6;font-size:16px;resize:vertical;line-height:1.5}
+#sendReply{width:100%;margin-top:5px;min-height:44px;border-radius:11px}
+#refreshReplies{min-height:44px;color:#896248;font-size:12px}
+#memoViewer{max-height:calc(var(--view-height,100dvh) - 24px)}
+@media(max-width:800px),(max-height:550px) and (max-width:1100px){
+  .studio-dialog{padding:16px;border-radius:17px}
+  .studio-dialog .dialog-head{top:-16px}.studio-dialog .dialog-head h2{font-size:20px}
+  #tabs button{font-size:11px;gap:3px}#tabs .icon{width:17px;height:17px}
+  .painting #scene{grid-row:1/2}
+  #paintBar{position:static;grid-area:2/1/3/-1;transform:none;align-self:center;justify-content:center;margin:0 7px var(--bottom);padding:4px;box-shadow:none;background:#fbf6e9}
+  #paintBar span{display:none}#paintBar button{min-height:44px}
+}
+@media(max-width:370px){#tabs button{font-size:10px}#tabs .icon{width:16px;height:16px}.preset-row button{padding-inline:9px}.studio-controls{padding-top:3px}.swatches{gap:6px}.swatches button{width:28px;min-height:28px}}
+
+#memoViewer #replyForm{position:static;inset:auto}
+
+@media(max-width:800px),(max-height:550px) and (max-width:1100px){
+  dialog:is(.studio-dialog,#shareDialog)[open]{position:fixed;inset:auto var(--right,0px) auto var(--left,0px);top:calc(var(--view-top,0px) + var(--view-height,100dvh)/2);transform:translateY(-50%);margin:0 auto;max-height:calc(var(--view-height,100dvh) - 24px)}
+}

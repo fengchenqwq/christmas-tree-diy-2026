@@ -3,9 +3,10 @@
 const storageKey = 'christmas-tree-diy-v1';
 const defaultState = {
   background: 'village', tree: 'green', lights: 'warm', lightOn: true,
-  top: 'star', snow: true, ornaments: [], nextId: 1
+  top: 'star', snow: true, ornaments: [], nextId: 1,
+  tint: null, strokes: [], snowSize: 1, snowDensity: 1, snowSpeed: 1
 };
-const shared = location.hash.startsWith('#tree=');
+const shared = (/^#(?:tree|gift)=/).test(location.hash);
 let state = shared ? clone(defaultState) : loadState();
 let activeCategory = 'ornament';
 let selectedId = null;
@@ -128,6 +129,7 @@ function hitItem(x,y){
   return nearest;
 }
 function pointerDown(event){
+  if(paintMode){paintDown(event);return;}
   if(!drawer.hidden){setDrawer(false);return;}
   if(!event.isPrimary||event.button!==0)return;
   const point=pointFromEvent(event),world=worldPoint(point),item=hitItem(world.x,world.y);
@@ -135,6 +137,7 @@ function pointerDown(event){
   selectedId=item.id;const before=clone(state);drag={pointerId:event.pointerId,itemId:item.id,startX:world.x,startY:world.y,originX:item.x,originY:item.y,moved:false,before};canvas.setPointerCapture?.(event.pointerId);updateTools();render();
 }
 function pointerMove(event){
+  if(paintMode){paintMove(event);return;}
   if(!drag||event.pointerId!==drag.pointerId)return;
   const item=selectedItem();if(!item||item.id!==drag.itemId)return;
   const world=worldPoint(pointFromEvent(event));
@@ -143,6 +146,7 @@ function pointerMove(event){
   constrain(item);drag.moved=true;render();
 }
 function pointerUp(event){
+  if(paintMode){paintUp(event);return;}
   if(!drag||event.pointerId!==drag.pointerId)return;
   if(drag.moved){past.push(drag.before);if(past.length>30)past.shift();future=[];persist();updateTools();}
   drag=null;
@@ -161,10 +165,10 @@ function updateTools(){
 function modify(action){
   const item=state.ornaments.find(entry=>entry.id===selectedId);if(!item)return;
   if(action==='delete'){remember();state.ornaments=state.ornaments.filter(entry=>entry.id!==selectedId);selectedId=null;commit();return;}
+  if(action==='rotate'){openRotation(item);return;}
   remember();
   if(action==='smaller')item.scale=Math.max(.38,item.scale-.1);
   if(action==='larger')item.scale=Math.min(1.8,item.scale+.1);
-  if(action==='rotate')item.rotation+=PI/8;
   if(action==='duplicate'){const copy={...clone(item),id:state.nextId++,x:item.x+25,y:item.y+24,memo:''};constrain(copy);state.ornaments.push(copy);selectedId=copy.id;}
   constrain(selectedItem());commit();
 }
@@ -210,6 +214,7 @@ function renderTabs(){
   tabs.innerHTML='';Object.entries(categories).forEach(([key,[label,iconName]])=>{const button=document.createElement('button');button.type='button';button.dataset.category=key;button.setAttribute('aria-pressed',String(key===activeCategory));button.append(icon(iconName),label);button.addEventListener('click',()=>{activeCategory=key;choices.scrollTop=0;renderTabs();renderChoices();});tabs.append(button);});
 }
 function renderChoices(){
+  if(renderStudioChoices())return;
   const config=categories[activeCategory];choices.dataset.category=activeCategory;choices.innerHTML='';hint.textContent=config[2];
   Object.entries(config[3]).forEach(([type,label])=>{
     const button=document.createElement('button');button.type='button';button.className='choice';button.dataset.type=type;button.dataset.drag=activeCategory==='ornament'||activeCategory==='base';
@@ -232,7 +237,7 @@ function drawScene(target,time=0,scene=state){
   const ratio=isStage?Math.min(2,Math.max(1,window.devicePixelRatio||1)):1;
   if(isStage){const w=Math.floor(width*ratio),h=Math.floor(height*ratio);if(target.width!==w||target.height!==h){target.width=w;target.height=h;}ctx.setTransform(ratio,0,0,ratio,0,0);}
   const g=isStage?ctx:target.getContext('2d');g.clearRect(0,0,width,height);
-  const artworkKey=JSON.stringify([width,height,ratio,scene.background,scene.tree,scene.top]);
+  const artworkKey=JSON.stringify([width,height,ratio,scene.background,scene.tree,scene.top,scene.tint,scene.strokes]);
   if(cachedArtwork!==artworkKey||!staticCanvas.width||!staticCanvas.height){
     const pixelRatio=isStage?Math.min(ratio,2):1;
     staticCanvas.width=Math.max(1,Math.floor(width*pixelRatio));staticCanvas.height=Math.max(1,Math.floor(height*pixelRatio));
@@ -249,7 +254,7 @@ function drawScene(target,time=0,scene=state){
       base.fillStyle=ground;base.fillRect(-half,798,half*2,top+2);
     }
     backdrop(base,scene.background,width/(2*t.scale)+10);
-    drawFir(base,scene.tree);
+    drawPaintedFir(base,scene);
     if(scene.top!=='none')ornament(base,scene.top,0,92,1.03,-.05);
     base.restore();
     cachedArtwork=artworkKey;
@@ -258,10 +263,10 @@ function drawScene(target,time=0,scene=state){
   const t=worldTransform(target);g.save();g.translate(t.offsetX,t.offsetY);g.scale(t.scale,t.scale);
   const half=width/(2*t.scale)+10;
   lightTrail(g,scene.lights,scene.lightOn,scene.lightOn?time:0,1,false);
-  for(const item of scene.ornaments)ornament(g,item.type,item.x,item.y,item.scale,item.rotation);
+  for(const item of scene.ornaments)drawItem(g,item);
   if(scene.snow){
     g.save();g.translate(0,-t.offsetY/t.scale);g.scale(1,height/(800*t.scale));
-    snowflakes(g,half,time);g.restore();
+    snowflakes(g,half,time,scene.snowSize??1,scene.snowDensity??1,scene.snowSpeed??1);g.restore();
   }
   if(isStage)for(const item of scene.ornaments){
     if(!item.memo)continue;
@@ -296,13 +301,14 @@ function setDrawer(open){
   render();
 }
 function showWorkspace(open){
+  if(paintMode)endPainting();
   document.body.classList.toggle('in-editor',open);
   byId('welcome').hidden=byId('headerNote').hidden=open;
   workspace.hidden=byId('editorNav').hidden=!open;
   selectedId=null;setDrawer(false);updateTools();render();
   byId(open?'openDecor':'start').focus({preventScroll:true,focusVisible:false});
 }
-function itemName(item){return categories[item.category][3][item.type]||'小挂件';}
+function itemName(item){return item.category==='photo'?'照片挂件':categories[item.category][3][item.type]||'小挂件';}
 function editMemo(item){
   byId('memoTitle').textContent=`给${itemName(item)}留言`;
   byId('memoText').value=item.memo||'';
@@ -319,7 +325,8 @@ byId('memoForm').addEventListener('submit',event=>{
 function viewMemo(item){
   byId('viewerDecoration').textContent=`✦  ${itemName(item)}  ✦`;
   byId('viewerMessage').textContent=item.memo;
-  memoViewer.showModal();
+  showReplies(item);
+  if(!memoViewer.open)memoViewer.showModal();
 }
 
 // 预览与下载共用同一张高分辨率贺卡，交互按钮在单独的图层。
@@ -350,6 +357,7 @@ function drawPostcard(){
   g.fillText('M E R R Y   C H R I S T M A S',500,1251);
 }
 function openPostcard(){
+  if(paintMode)endPainting();
   setDrawer(false);cancelAnimationFrame(raf);
   drawScene(art,1);drawPostcard();
   const pins=byId('memoPins');pins.replaceChildren();
@@ -383,7 +391,7 @@ const shareTypes={
 };
 const shareSettings=['background','tree','lights','top'];
 const shareLimit=65536;
-function makeShareLink(){
+function makeLegacyLink(){
   const bytes=[1,...shareSettings.map(key=>shareTypes[key].indexOf(state[key])),
     Number(state.snow)+2*Number(state.lightOn)];
   const encoder=new TextEncoder();
@@ -452,17 +460,24 @@ function setupSharing(){
   </dialog>`);
   const url=byId('shareUrl'),tip=byId('shareTip'),dialog=byId('shareDialog');
   url.onclick=()=>url.select();
-  byId('share').onclick=()=>{
-    const link=makeShareLink();
+  byId('share').onclick=async()=>{
+    saveLetter();
+    byId('share').disabled=true;
+    url.hidden=byId('previewLink').hidden=byId('copyLink').hidden=true;
+    tip.textContent='正在打包这份心意…';dialog.showModal();
+    let link;
+    try{link=await publishGift();}
+    catch(error){tip.textContent=error.message;return;}
+    finally{byId('share').disabled=false;}
+    if(!dialog.open)return;
     url.hidden=byId('previewLink').hidden=byId('copyLink').hidden=!link;
     if(!link){
       tip.textContent='作品内容超出了链接容量，请减少部分挂件或留言后再试。';
-      dialog.showModal();return;
+      return;
     }
     url.value=link;
     byId('previewLink').href=url.value;
-    tip.textContent=url.value.length>1800?'链接较长，请单独发送，确认聊天软件没有截断。':'';
-    dialog.showModal();
+    tip.textContent=cloudEnabled()?'作品已保存，可分享给朋友并接收回复。':'当前为只读链接，云端回复服务尚未开通。'+(url.value.length>1800?'链接较长，请确认完整发送。':'');
   };
   byId('copyLink').onclick=async()=>{
     try{
@@ -475,7 +490,7 @@ function setupSharing(){
   };
 }
 
-function openSharedTree(){
+async function openSharedTree(){
   document.title='一棵为你装饰的圣诞树 · 冬日邮局';
   document.querySelector('header').hidden=byId('welcome').hidden=true;
   document.body.insertAdjacentHTML('afterbegin',`<main id="giftPage">
@@ -491,11 +506,15 @@ function openSharedTree(){
     </article>
   </main>`);
   let gift;
-  try{gift=readShare(location.hash.slice(6));}
-  catch{
+  try{
+    byId('giftWish').textContent='正在打开冬日来信…';
+    gift=await loadGift();
+    await preloadPhotos(gift.scene);
+  }
+  catch(error){
     document.querySelector('.gift-scene').remove();
     byId('giftTitle').textContent='这封信没有送完整';
-    byId('giftWish').textContent='请让朋友重新发送完整的作品链接，再打开试试。';
+    byId('giftWish').textContent=error.message||'请让朋友重新发送完整的作品链接，再打开试试。';
     return;
   }
   const {scene,recipient,wish,sender}=gift;
@@ -522,11 +541,13 @@ function openSharedTree(){
     if(time-last>=50){drawScene(target,time/1000,scene);last=time;}
     if(!reducedMotion.matches&&animate)requestAnimationFrame(paint);
   }
+  setIcons();
   paint(0);
 }
 window.addEventListener('hashchange',()=>{
-  if(shared||location.hash.startsWith('#tree='))location.reload();
+  if(shared||(/^#(?:tree|gift)=/).test(location.hash))location.reload();
 });
+initStudio();
 if(shared)openSharedTree();
 else{setupSharing();persist();updateTools();}
 setIcons();
@@ -579,7 +600,7 @@ canvas.addEventListener('keydown',event=>{
 });
 byId('undo').onclick=undo;byId('redo').onclick=redo;byId('reset').onclick=reset;
 byId('shuffle').onclick=randomize;byId('clear').onclick=clearOrnaments;
-byId('snow').onclick=()=>{remember();state.snow=!state.snow;commit();};
+byId('snow').onclick=openSnow;
 byId('power').onclick=()=>{
   remember();state.lightOn=!state.lightOn;
   if(state.lightOn&&state.lights==='none')state.lights='warm';commit();
@@ -593,7 +614,7 @@ tools.addEventListener('click',event=>{
 byId('finish').onclick=openPostcard;
 byId('close').onclick=()=>postcard.close();
 postcard.addEventListener('close',render);
-for(const id of ['recipient','wish','sender'])byId(id).addEventListener('input',drawPostcard);
+for(const id of ['recipient','wish','sender'])byId(id).addEventListener('input',()=>{drawPostcard();saveLetter();});
 byId('download').onclick=()=>{
   const link=document.createElement('a');link.download='我的圣诞树.png';
   link.href=cardCanvas.toDataURL('image/png');link.click();
